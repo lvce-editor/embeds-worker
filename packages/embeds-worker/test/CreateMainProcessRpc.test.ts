@@ -1,9 +1,9 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
-import { MessagePortRpcClient } from '@lvce-editor/rpc'
+import { MessagePortRpcClient, MockRpc } from '@lvce-editor/rpc'
 import { createMainProcessRpc } from '../src/parts/CreateMainProcessRpc/CreateMainProcessRpc.ts'
 import * as ParentRpc from '../src/parts/ParentRpc/ParentRpc.ts'
 
-const create = jest.spyOn(MessagePortRpcClient as any, 'create').mockImplementation(async () => ({}))
+const create = jest.spyOn(MessagePortRpcClient, 'create').mockResolvedValue(MockRpc.create({ commandMap: {}, invoke: jest.fn() }))
 const invokeAndTransfer = jest.fn(async (..._args: readonly unknown[]) => undefined)
 
 afterEach(() => {
@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 test('createMainProcessRpc uses the browser message port rpc client', async () => {
-  ParentRpc.set({ invokeAndTransfer } as any)
+  ParentRpc.set(MockRpc.create({ commandMap: {}, invoke: jest.fn(), invokeAndTransfer }))
 
   await createMainProcessRpc(7)
 

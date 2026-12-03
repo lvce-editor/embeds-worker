@@ -12,12 +12,12 @@ import * as SetFallthroughKeyBindings from '../src/parts/SetFallthroughKeyBindin
 import * as SetZoomLevel from '../src/parts/SetZoomLevel/SetZoomLevel.ts'
 import * as ToggleDevTools from '../src/parts/ToggleDevTools/ToggleDevTools.ts'
 
-const state: { embedsProcessInvocations: readonly any[][]; parentInvocations: readonly any[][] } = {
+const state: { embedsProcessInvocations: readonly unknown[][]; parentInvocations: readonly unknown[][] } = {
   embedsProcessInvocations: [],
   parentInvocations: [],
 }
 
-const setEmbedsProcessInvoke = (invoke: (method: string, ...args: readonly any[]) => Promise<any>): void => {
+const setEmbedsProcessInvoke = (invoke: (method: string, ...args: readonly unknown[]) => Promise<unknown>): void => {
   MainProcess.set(
     MockRpc.create({
       commandMap: {},
@@ -27,7 +27,7 @@ const setEmbedsProcessInvoke = (invoke: (method: string, ...args: readonly any[]
 }
 
 const setDefaultEmbedsProcessInvoke = (): void => {
-  setEmbedsProcessInvoke(async (method: string, ...args: readonly any[]) => {
+  setEmbedsProcessInvoke(async (method: string, ...args: readonly unknown[]) => {
     state.embedsProcessInvocations = [...state.embedsProcessInvocations, [method, ...args]]
   })
 }
@@ -35,7 +35,7 @@ const setDefaultEmbedsProcessInvoke = (): void => {
 ParentRpc.set(
   MockRpc.create({
     commandMap: {},
-    invoke: async (method: string, ...args: readonly any[]) => {
+    invoke: async (method: string, ...args: readonly unknown[]) => {
       state.parentInvocations = [...state.parentInvocations, [method, ...args]]
     },
   }),
@@ -61,7 +61,7 @@ test('cancelLogin forwards the challenge to the embeds process', async () => {
 
 test('capturePage forwards the web contents id to the embeds process', async () => {
   const png = new Uint8Array([137, 80, 78, 71])
-  setEmbedsProcessInvoke(async (method: string, ...args: readonly any[]) => {
+  setEmbedsProcessInvoke(async (method: string, ...args: readonly unknown[]) => {
     state.embedsProcessInvocations = [...state.embedsProcessInvocations, [method, ...args]]
     return png
   })
@@ -139,7 +139,7 @@ test.each([
 
 test('setIframeSrc loads the fallback page for other navigation errors', async () => {
   const log = jest.spyOn(console, 'log').mockImplementation(() => {})
-  setEmbedsProcessInvoke(async (method: string, ...args: readonly any[]) => {
+  setEmbedsProcessInvoke(async (method: string, ...args: readonly unknown[]) => {
     state.embedsProcessInvocations = [...state.embedsProcessInvocations, [method, ...args]]
     if (method === 'ElectronWebContentsViewFunctions.setIframeSrc') {
       throw { code: 'ERR_UNKNOWN', message: 'network error' }

@@ -3,9 +3,13 @@ import * as ForwardWebContentsViewEvent from '../ForwardWebContentsViewEvent/For
 import * as LoadErrorCode from '../LoadErrorCode/LoadErrorCode.ts'
 import * as MainProcess from '../MainProcess/MainProcess.ts'
 
-export const createWebContentsView = async (restoreId: string, fallThroughKeyBindings: any, windowId = 0): Promise<any> => {
+export const createWebContentsView = async (
+  restoreId: string,
+  fallThroughKeyBindings: readonly number[] | undefined,
+  windowId = 0,
+): Promise<unknown> => {
   const connectionId = CreateMainProcessRpc.getConnectionId(windowId)
-  const id = await MainProcess.invokeAny('ElectronWebContentsView.createWebContentsView', restoreId, windowId, connectionId)
+  const id = await MainProcess.invokeAny<string | number>('ElectronWebContentsView.createWebContentsView', restoreId, windowId, connectionId)
   await MainProcess.invokeAny('ElectronWebContentsViewFunctions.setBackgroundColor', id, 'white')
   if (fallThroughKeyBindings) {
     await MainProcess.invokeAny('ElectronWebContentsViewFunctions.setFallthroughKeyBindings', id, fallThroughKeyBindings)
@@ -25,8 +29,8 @@ export const resizeWebContentsView = (id: string, x: number, y: number, width: n
   return MainProcess.invokeAny('ElectronWebContentsViewFunctions.resizeBrowserView', id, x, y, width, height)
 }
 
-const setIframeSrcFallback = async (id: string, iframeSrc: string, error: any): Promise<void> => {
-  const { code, message } = error
+const setIframeSrcFallback = async (id: string, iframeSrc: string, error: unknown): Promise<void> => {
+  const { code, message } = error as Readonly<{ code?: unknown; message?: unknown }>
 
   await MainProcess.invokeAny('ElectronWebContentsViewFunctions.setIframeSrcFallback', id, code, message, iframeSrc)
 }
@@ -39,14 +43,13 @@ export const setIframeSrc = async (id: string, iframeSrc: string): Promise<void>
     // TODO send error back to embeds worker,
     // embeds worker decides how to handle error
 
-    // @ts-ignore
-    if (error && error.code === LoadErrorCode.ERR_ABORTED) {
+    const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined
+    if (code === LoadErrorCode.ERR_ABORTED) {
       console.info(`[embeds worker] navigation to ${iframeSrc} aborted`)
       return
     }
 
-    // @ts-ignore
-    if (error && error.code === LoadErrorCode.ERR_FAILED) {
+    if (code === LoadErrorCode.ERR_FAILED) {
       console.info(`[embeds worker] navigation to ${iframeSrc} canceled`)
       // ElectronWebContentsViewState.removeCanceled(webContents.id)
       return
@@ -91,7 +94,7 @@ export const backward = (id: string): Promise<void> => {
   return MainProcess.invokeAny('ElectronWebContentsViewFunctions.backward', id)
 }
 
-export const getDomTree = (id: string): Promise<any> => {
+export const getDomTree = (id: string): Promise<unknown> => {
   return MainProcess.invokeAny('ElectronWebContentsViewFunctions.getDomTree', id)
 }
 
@@ -99,7 +102,7 @@ export const insertCss = (id: string, css: string): Promise<void> => {
   return MainProcess.invokeAny('ElectronWebContentsViewFunctions.insertCss', id, css)
 }
 
-export const insertJavaScript = (id: string, code: string, userGesture = false): Promise<any> => {
+export const insertJavaScript = (id: string, code: string, userGesture = false): Promise<unknown> => {
   return MainProcess.invokeAny('ElectronWebContentsViewFunctions.insertJavaScript', id, code, userGesture)
 }
 
@@ -115,7 +118,7 @@ export const copyImageAt = (id: string, x: number, y: number): Promise<void> => 
   return MainProcess.invokeAny('ElectronWebContentsViewFunctions.copyImageAt', id, x, y)
 }
 
-export const getStats = (id: string, fallthroughKeybindings: any): Promise<any> => {
+export const getStats = (id: string, fallthroughKeybindings: readonly number[] | undefined): Promise<unknown> => {
   return MainProcess.invokeAny('ElectronWebContentsViewFunctions.getStats', id, fallthroughKeybindings)
 }
 
