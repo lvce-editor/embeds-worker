@@ -1,7 +1,7 @@
 import * as Rpc from '../ParentRpc/ParentRpc.ts'
 
 export const forwardWebContentsViewEvent =
-  (key: any, includeId = true): any =>
-  (id: string, ...args: readonly any[]) => {
-    return Rpc.invoke(key, ...(includeId ? [id, ...args] : args))
+  (method: string, includeId = true): ((id: unknown, ...args: readonly unknown[]) => Promise<unknown>) =>
+  (id, ...args) => {
+    return Rpc.invokeAny(method, ...(includeId ? [id, ...args] : args))
   }
