@@ -1,5 +1,4 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
-import { MockRpc } from '@lvce-editor/rpc'
 import * as AcceptLogin from '../src/parts/AcceptLogin/AcceptLogin.ts'
 import * as CancelLogin from '../src/parts/CancelLogin/CancelLogin.ts'
 import * as CapturePage from '../src/parts/CapturePage/CapturePage.ts'
@@ -11,6 +10,7 @@ import * as ParentRpc from '../src/parts/ParentRpc/ParentRpc.ts'
 import * as SetFallthroughKeyBindings from '../src/parts/SetFallthroughKeyBindings/SetFallthroughKeyBindings.ts'
 import * as SetZoomLevel from '../src/parts/SetZoomLevel/SetZoomLevel.ts'
 import * as ToggleDevTools from '../src/parts/ToggleDevTools/ToggleDevTools.ts'
+import { createTestRpc } from './CreateTestRpc.ts'
 
 const state: { embedsProcessInvocations: readonly unknown[][]; parentInvocations: readonly unknown[][] } = {
   embedsProcessInvocations: [],
@@ -19,8 +19,7 @@ const state: { embedsProcessInvocations: readonly unknown[][]; parentInvocations
 
 const setEmbedsProcessInvoke = (invoke: (method: string, ...args: readonly unknown[]) => Promise<unknown>): void => {
   MainProcess.set(
-    MockRpc.create({
-      commandMap: {},
+    createTestRpc({
       invoke,
     }),
   )
@@ -33,8 +32,7 @@ const setDefaultEmbedsProcessInvoke = (): void => {
 }
 
 ParentRpc.set(
-  MockRpc.create({
-    commandMap: {},
+  createTestRpc({
     invoke: async (method: string, ...args: readonly unknown[]) => {
       state.parentInvocations = [...state.parentInvocations, [method, ...args]]
     },

@@ -1,29 +1,33 @@
-import { afterEach, expect, jest, test } from '@jest/globals'
-import { MessagePortRpcClient, MockRpc } from '@lvce-editor/rpc'
+import { expect, jest, test } from '@jest/globals'
+import { PlainMessagePortRpc, type Rpc } from '@lvce-editor/rpc'
+import { MainProcess as MainProcessRpc } from '@lvce-editor/rpc-registry'
 import { createMainProcessRpc } from '../src/parts/CreateMainProcessRpc/CreateMainProcessRpc.ts'
 import * as ParentRpc from '../src/parts/ParentRpc/ParentRpc.ts'
+import { createTestRpc } from './CreateTestRpc.ts'
 
-const create = jest.spyOn(MessagePortRpcClient, 'create').mockResolvedValue(MockRpc.create({ commandMap: {}, invoke: jest.fn() }))
-const invokeAndTransfer = jest.fn(async (..._args: readonly unknown[]) => undefined)
-
-afterEach(() => {
-  create.mockClear()
-  invokeAndTransfer.mockClear()
-})
-
-test('createMainProcessRpc uses the browser message port rpc client', async () => {
-  ParentRpc.set(MockRpc.create({ commandMap: {}, invoke: jest.fn(), invokeAndTransfer }))
+test('createMainProcessRpc connects the worker and the main process over the transferred port', async () => {
+  let peer: Rpc | undefined
+  const invokeAndTransfer = jest.fn<(method: string, port: MessagePort, command: string, connectionId: number) => Promise<void>>()
+  invokeAndTransfer.mockImplementation(async (_method, port) => {
+    peer = await PlainMessagePortRpc.create({
+      commandMap: { ping: () => 'pong' },
+      messagePort: port,
+    })
+  })
+  ParentRpc.set(createTestRpc({ invoke: jest.fn(), invokeAndTransfer }))
 
   await createMainProcessRpc(7)
 
-  expect(create).toHaveBeenCalledWith({
-    commandMap: expect.any(Object),
-    messagePort: expect.any(MessagePort),
-  })
-  expect(invokeAndTransfer).toHaveBeenCalledWith(
-    'SendMessagePortToMainProcess.sendMessagePortToMainProcess',
-    expect.any(MessagePort),
-    'ElectronWebContentsView.handleMessagePort',
-    1007,
-  )
+  try {
+    expect(invokeAndTransfer).toHaveBeenCalledWith(
+      'SendMessagePortToMainProcess.sendMessagePortToMainProcess',
+      expect.any(MessagePort),
+      'ElectronWebContentsView.handleMessagePort',
+      1007,
+    )
+    await expect(MainProcessRpc.invoke('ping')).resolves.toBe('pong')
+  } finally {
+    await MainProcessRpc.dispose()
+    await peer?.dispose()
+  }
 })

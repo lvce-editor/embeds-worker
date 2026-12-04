@@ -1,13 +1,12 @@
 import { expect, test } from '@jest/globals'
-import { MockRpc } from '@lvce-editor/rpc'
 import { commandMap } from '../src/parts/MainProcessCommandMap/MainProcessCommandMap.ts'
 import * as ParentRpc from '../src/parts/ParentRpc/ParentRpc.ts'
+import { createTestRpc } from './CreateTestRpc.ts'
 
 test('preserves the context menu payload from the direct main-process connection', async () => {
   const invocations: unknown[][] = []
   ParentRpc.set(
-    MockRpc.create({
-      commandMap: {},
+    createTestRpc({
       invoke: async (method: string, ...args: readonly unknown[]) => {
         invocations.push([method, ...args])
       },
@@ -24,8 +23,7 @@ test('preserves the context menu payload from the direct main-process connection
 test('forwards authentication challenges from the direct main-process connection', async () => {
   const invocations: unknown[][] = []
   ParentRpc.set(
-    MockRpc.create({
-      commandMap: {},
+    createTestRpc({
       invoke: async (method: string, ...args: readonly unknown[]) => {
         invocations.push([method, ...args])
       },
