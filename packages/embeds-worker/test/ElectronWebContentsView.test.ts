@@ -48,13 +48,13 @@ beforeEach(() => {
 test('acceptLogin forwards credentials to the embeds process', async () => {
   await AcceptLogin.acceptLogin('12:1', 'admin', 'secret')
 
-  expect(state.embedsProcessInvocations).toEqual([['ElectronWebContentsView.acceptLogin', '12:1', 'admin', 'secret']])
+  expect(state.embedsProcessInvocations).toStrictEqual([['ElectronWebContentsView.acceptLogin', '12:1', 'admin', 'secret']])
 })
 
 test('cancelLogin forwards the challenge to the embeds process', async () => {
   await CancelLogin.cancelLogin('12:1')
 
-  expect(state.embedsProcessInvocations).toEqual([['ElectronWebContentsView.cancelLogin', '12:1']])
+  expect(state.embedsProcessInvocations).toStrictEqual([['ElectronWebContentsView.cancelLogin', '12:1']])
 })
 
 test('capturePage forwards the web contents id to the embeds process', async () => {
@@ -65,13 +65,13 @@ test('capturePage forwards the web contents id to the embeds process', async () 
   })
 
   await expect(CapturePage.capturePage('12')).resolves.toBe(png)
-  expect(state.embedsProcessInvocations).toEqual([['ElectronWebContentsViewFunctions.capturePage', '12']])
+  expect(state.embedsProcessInvocations).toStrictEqual([['ElectronWebContentsViewFunctions.capturePage', '12']])
 })
 
 test('setAudioMuted forwards the audio state to the embeds process', async () => {
   await ElectronWebContentsView.setAudioMuted('12', true)
 
-  expect(state.embedsProcessInvocations).toEqual([['ElectronWebContentsViewFunctions.setAudioMuted', '12', true]])
+  expect(state.embedsProcessInvocations).toStrictEqual([['ElectronWebContentsViewFunctions.setAudioMuted', '12', true]])
 })
 
 test('web contents view commands forward their arguments to the embeds process', async () => {
@@ -94,7 +94,7 @@ test('web contents view commands forward their arguments to the embeds process',
   await ElectronWebContentsView.getStats('12', [2050])
   await ElectronWebContentsView.setIframeSrc('12', 'https://example.com')
 
-  expect(state.embedsProcessInvocations).toEqual([
+  expect(state.embedsProcessInvocations).toStrictEqual([
     ['ElectronWebContentsView.createWebContentsView', '0', 0, 1000],
     ['ElectronWebContentsViewFunctions.setBackgroundColor', undefined, 'white'],
     ['ElectronWebContentsViewFunctions.setFallthroughKeyBindings', undefined, [2050]],
@@ -146,7 +146,7 @@ test('setIframeSrc loads the fallback page for other navigation errors', async (
 
   await ElectronWebContentsView.setIframeSrc('12', 'https://example.com')
 
-  expect(state.embedsProcessInvocations).toEqual([
+  expect(state.embedsProcessInvocations).toStrictEqual([
     ['ElectronWebContentsViewFunctions.setIframeSrc', '12', 'https://example.com'],
     ['ElectronWebContentsViewFunctions.setIframeSrcFallback', '12', 'ERR_UNKNOWN', 'network error', 'https://example.com'],
   ])
@@ -170,19 +170,19 @@ test('setIframeSrc contains fallback failures', async () => {
 test('fallthrough keybindings are forwarded to the embeds process', async () => {
   await SetFallthroughKeyBindings.setFallthroughKeyBindings('12', [2050, 3074])
 
-  expect(state.embedsProcessInvocations).toEqual([['ElectronWebContentsViewFunctions.setFallthroughKeyBindings', '12', [2050, 3074]]])
+  expect(state.embedsProcessInvocations).toStrictEqual([['ElectronWebContentsViewFunctions.setFallthroughKeyBindings', '12', [2050, 3074]]])
 })
 
 test('setZoomLevel forwards the zoom level to the embeds process', async () => {
   await SetZoomLevel.setZoomLevel('12', 0.5)
 
-  expect(state.embedsProcessInvocations).toEqual([['ElectronWebContentsViewFunctions.setZoomLevel', '12', 0.5]])
+  expect(state.embedsProcessInvocations).toStrictEqual([['ElectronWebContentsViewFunctions.setZoomLevel', '12', 0.5]])
 })
 
 test('toggleDevTools forwards to the embeds process', async () => {
   await ToggleDevTools.toggleDevTools('12')
 
-  expect(state.embedsProcessInvocations).toEqual([['ElectronWebContentsViewFunctions.toggleDevTools', '12']])
+  expect(state.embedsProcessInvocations).toStrictEqual([['ElectronWebContentsViewFunctions.toggleDevTools', '12']])
 })
 
 test('handleLogin forwards the web contents id and challenge to the renderer worker', async () => {
@@ -193,7 +193,7 @@ test('handleLogin forwards the web contents id and challenge to the renderer wor
 
   await HandleLogin.handleLogin('12', challenge)
 
-  expect(state.parentInvocations).toEqual([['ElectronBrowserView.handleLogin', '12', challenge]])
+  expect(state.parentInvocations).toStrictEqual([['ElectronBrowserView.handleLogin', '12', challenge]])
 })
 
 test('navigation events preserve the web contents id', async () => {
@@ -201,7 +201,7 @@ test('navigation events preserve the web contents id', async () => {
 
   await handleDidNavigate('12', 'https://example.com')
 
-  expect(state.parentInvocations).toEqual([['ElectronBrowserView.handleDidNavigate', '12', 'https://example.com']])
+  expect(state.parentInvocations).toStrictEqual([['ElectronBrowserView.handleDidNavigate', '12', 'https://example.com']])
 })
 
 test('keybinding events preserve the web contents id', async () => {
@@ -209,7 +209,7 @@ test('keybinding events preserve the web contents id', async () => {
 
   await handleKeyBinding('12', 2050)
 
-  expect(state.parentInvocations).toEqual([['ElectronBrowserView.handleKeyBinding', '12', 2050]])
+  expect(state.parentInvocations).toStrictEqual([['ElectronBrowserView.handleKeyBinding', '12', 2050]])
 })
 
 test('favicon events preserve the web contents id', async () => {
@@ -217,7 +217,7 @@ test('favicon events preserve the web contents id', async () => {
 
   await handlePageFaviconUpdated('12', ['https://example.com/favicon.png'])
 
-  expect(state.parentInvocations).toEqual([['ElectronBrowserView.handlePageFaviconUpdated', '12', ['https://example.com/favicon.png']]])
+  expect(state.parentInvocations).toStrictEqual([['ElectronBrowserView.handlePageFaviconUpdated', '12', ['https://example.com/favicon.png']]])
 })
 
 test('audio state changes preserve the web contents id', async () => {
@@ -225,7 +225,7 @@ test('audio state changes preserve the web contents id', async () => {
 
   await handleAudioStateChanged('12', true)
 
-  expect(state.parentInvocations).toEqual([['ElectronBrowserView.handleAudioStateChanged', '12', true]])
+  expect(state.parentInvocations).toStrictEqual([['ElectronBrowserView.handleAudioStateChanged', '12', true]])
 })
 
 test('window open events preserve the opener and child web contents ids', async () => {
@@ -233,13 +233,13 @@ test('window open events preserve the opener and child web contents ids', async 
 
   await handleWindowOpen('12', '13', 'https://example.com/docs', 'foreground-tab')
 
-  expect(state.parentInvocations).toEqual([['ElectronBrowserView.handleWindowOpen', '12', '13', 'https://example.com/docs', 'foreground-tab']])
+  expect(state.parentInvocations).toStrictEqual([['ElectronBrowserView.handleWindowOpen', '12', '13', 'https://example.com/docs', 'foreground-tab']])
 })
 
 test('destroyed events preserve the child web contents id', async () => {
   await ElectronWebContentsView.handleBrowserViewDestroyed('13')
 
-  expect(state.parentInvocations).toEqual([['ElectronBrowserView.handleBrowserViewDestroyed', '13']])
+  expect(state.parentInvocations).toStrictEqual([['ElectronBrowserView.handleBrowserViewDestroyed', '13']])
 })
 
 test('context menu events retain the existing renderer signature', async () => {
@@ -248,7 +248,7 @@ test('context menu events retain the existing renderer signature', async () => {
 
   await handleContextMenu('12', event)
 
-  expect(state.parentInvocations).toEqual([['ElectronBrowserView.handleContextMenu', event]])
+  expect(state.parentInvocations).toStrictEqual([['ElectronBrowserView.handleContextMenu', event]])
 })
 
 test('workflow navigation propagates load errors instead of loading a fallback', async () => {
@@ -261,7 +261,7 @@ test('workflow navigation propagates load errors instead of loading a fallback',
 test('workflow commands forward the target tab and native key modifiers', async () => {
   await ElectronWebContentsView.navigate(12, 'https://example.com')
   await ElectronWebContentsView.pressKey(12, 'L', ['shift'])
-  expect(state.embedsProcessInvocations).toEqual([
+  expect(state.embedsProcessInvocations).toStrictEqual([
     ['ElectronWebContentsViewFunctions.setIframeSrc', 12, 'https://example.com'],
     ['ElectronWebContentsViewFunctions.pressKey', 12, 'L', ['shift']],
   ])
@@ -269,7 +269,7 @@ test('workflow commands forward the target tab and native key modifiers', async 
 
 test('passes the requesting window through native view creation', async () => {
   await ElectronWebContentsView.createWebContentsView('0', [2050], 7)
-  expect(state.embedsProcessInvocations).toEqual([
+  expect(state.embedsProcessInvocations).toStrictEqual([
     ['ElectronWebContentsView.createWebContentsView', '0', 7, 1007],
     ['ElectronWebContentsViewFunctions.setBackgroundColor', undefined, 'white'],
     ['ElectronWebContentsViewFunctions.setFallthroughKeyBindings', undefined, [2050]],
@@ -278,5 +278,5 @@ test('passes the requesting window through native view creation', async () => {
 
 test('password action forwards only tab identity and action, without credentials', async () => {
   await expect(ElectronWebContentsView.passwords(12, 'fill')).resolves.toBeUndefined()
-  expect(state.embedsProcessInvocations).toEqual([['ElectronWebContentsViewFunctions.passwords', 12, 'fill']])
+  expect(state.embedsProcessInvocations).toStrictEqual([['ElectronWebContentsViewFunctions.passwords', 12, 'fill']])
 })
