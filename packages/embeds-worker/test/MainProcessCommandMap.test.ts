@@ -17,7 +17,7 @@ test('preserves the context menu payload from the direct main-process connection
   // Main process sends one payload containing browserViewId, with no leading ID.
   await commandMap['ElectronBrowserView.handleContextMenu'](event)
 
-  expect(invocations).toEqual([['ElectronBrowserView.handleContextMenu', event]])
+  expect(invocations).toStrictEqual([['ElectronBrowserView.handleContextMenu', event]])
 })
 
 test('forwards authentication challenges from the direct main-process connection', async () => {
@@ -41,5 +41,5 @@ test('forwards authentication challenges from the direct main-process connection
 
   await commandMap['ElectronBrowserView.handleLogin']('12', challenge)
 
-  expect(invocations).toEqual([['ElectronBrowserView.handleLogin', '12', challenge]])
+  expect(invocations).toStrictEqual([['ElectronBrowserView.handleLogin', '12', challenge]])
 })
