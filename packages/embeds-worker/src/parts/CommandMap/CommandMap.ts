@@ -3,6 +3,7 @@ import * as CancelLogin from '../CancelLogin/CancelLogin.ts'
 import * as CapturePage from '../CapturePage/CapturePage.ts'
 import * as ElectronWebContentsView from '../ElectronWebContentsView/ElectronWebContentsView.ts'
 import * as Exit from '../Exit/Exit.ts'
+import * as HandleExtensionMessagePort from '../HandleExtensionMessagePort/HandleExtensionMessagePort.ts'
 import * as HandleLogin from '../HandleLogin/HandleLogin.ts'
 import * as Initialize from '../Initialize/Initialize.ts'
 import * as SetFallthroughKeyBindings from '../SetFallthroughKeyBindings/SetFallthroughKeyBindings.ts'
@@ -60,5 +61,6 @@ export const commandMap = {
   'ElectronWebContentsView.show': ElectronWebContentsView.show,
   'ElectronWebContentsView.toggleDevTools': ToggleDevTools.toggleDevTools,
   'Exit.exit': Exit.exit,
+  'HandleExtensionMessagePort.handleExtensionMessagePort': HandleExtensionMessagePort.handleExtensionMessagePort,
   'Initialize.initialize': Initialize.initialize,
 }
